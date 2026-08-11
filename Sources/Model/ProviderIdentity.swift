@@ -55,7 +55,11 @@ extension AlertEngine.Provider {
 }
 
 extension DisplayProvider {
-    var brandStops: [Color] { alertProvider.accentStops }
+    var brandStops: [Color] {
+        // Hermes has no AlertEngine identity to borrow a ramp from, so give
+        // it its own violet stops instead of falling back to Claude's blue.
+        self == .hermes ? [IslandColor.hermes, IslandColor.hermes] : alertProvider.accentStops
+    }
 
     func brandGradient(opacity: Double = 1,
                        from start: UnitPoint = .topLeading,

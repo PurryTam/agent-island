@@ -44,6 +44,8 @@ final class ProviderVisibilityStore: ObservableObject {
     /// Cursor counts as installed when the editor's state db exists — that
     /// db is also where its session token lives, so no db means no login.
     @Published private(set) var cursorDetected: Bool
+    /// Hermes counts as installed once its local usage ledger exists on disk.
+    @Published private(set) var hermesDetected: Bool
     @Published private(set) var antigravitySignedOut: Bool
 
     private init() {
@@ -83,6 +85,7 @@ final class ProviderVisibilityStore: ObservableObject {
         self.codexDetected = hasDir(".codex")
         self.grokDetected = false
         self.cursorDetected = false
+        self.hermesDetected = false
         self.antigravityDetected = false
         self.antigravitySignedOut = false
         redetectGuests()
@@ -112,6 +115,11 @@ final class ProviderVisibilityStore: ObservableObject {
         if grokDetected != grok { grokDetected = grok }
         let cursor = CursorCredentials.exists()
         if cursorDetected != cursor { cursorDetected = cursor }
+
+        let hermes = FileManager.default.fileExists(
+            atPath: FileManager.default.homeDirectoryForCurrentUser
+                .appendingPathComponent(".hermes/state.db").path)
+        if hermesDetected != hermes { hermesDetected = hermes }
 
         let antigravity: Bool
         let signedOut: Bool
@@ -160,7 +168,7 @@ final class ProviderVisibilityStore: ObservableObject {
         switch provider {
         case .claude: UserDefaults.standard.set(true, forKey: Self.claudeTouchedKey)
         case .codex:  UserDefaults.standard.set(true, forKey: Self.codexTouchedKey)
-        case .antigravity, .grok, .cursor: break
+        case .antigravity, .grok, .cursor, .hermes: break
         }
     }
 
@@ -198,6 +206,8 @@ final class ProviderVisibilityStore: ObservableObject {
             return grokDetected
         case .cursor:
             return cursorDetected
+        case .hermes:
+            return hermesDetected
         }
     }
 
@@ -225,6 +235,7 @@ final class ProviderVisibilityStore: ObservableObject {
     var grokPanelShown: Bool { shown(.grok) }
     var antigravityPanelShown: Bool { shown(.antigravity) }
     var cursorPanelShown: Bool { shown(.cursor) }
+    var hermesPanelShown: Bool { shown(.hermes) }
 
     /// Number of quota-only rows appended to the usage page. Selection-
     /// driven, so the panel re-sizes when a guest slot is toggled

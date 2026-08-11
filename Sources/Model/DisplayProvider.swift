@@ -11,6 +11,7 @@ enum DisplayProvider: String, CaseIterable, Codable {
     case antigravity
     case grok
     case cursor
+    case hermes
 
     var displayName: String {
         switch self {
@@ -19,7 +20,8 @@ enum DisplayProvider: String, CaseIterable, Codable {
         case .antigravity: return "Antigravity"
         case .grok:   return "Grok"
         case .cursor: return "Cursor"
-        }
+        case .hermes: return "Hermes"
+    }
     }
 
     /// Full monitoring = official usage windows + transcript activity +
@@ -27,7 +29,7 @@ enum DisplayProvider: String, CaseIterable, Codable {
     var hasFullMonitoring: Bool {
         switch self {
         case .claude, .codex: return true
-        case .antigravity, .grok, .cursor: return false
+        case .antigravity, .grok, .cursor, .hermes: return false
         }
     }
 
@@ -37,7 +39,7 @@ enum DisplayProvider: String, CaseIterable, Codable {
     /// stable assignments so the layout never flips between launches.
     var soloLogoFlankIsLeading: Bool {
         switch self {
-        case .claude, .antigravity, .cursor: return true
+        case .claude, .antigravity, .cursor, .hermes: return true
         case .codex, .grok:             return false
         }
     }

@@ -28,6 +28,7 @@ struct SettingsView: View {
     @ObservedObject private var grokStore = GrokUsageStore.shared
     @ObservedObject private var cursorStore = CursorUsageStore.shared
     @ObservedObject private var antigravityStore = AntigravityUsageStore.shared
+    @ObservedObject private var hermesStore = HermesUsageStore.shared
     @ObservedObject private var cost = CostStore.shared
     @ObservedObject private var updater = UpdaterController.shared
 
@@ -928,6 +929,8 @@ struct SettingsView: View {
                          chip: visibility.grokDetected ? grokStore.authModeBadge : nil)
             providerCard(.cursor, status: cursorSubtitle,
                          chip: visibility.cursorDetected ? cursorStore.planBadge : nil)
+            providerCard(.hermes, status: hermesSubtitle,
+                         chip: visibility.hermesDetected ? "local" : nil)
         }
         .padding(.horizontal, 24)
         .padding(.top, 14)
@@ -1161,6 +1164,7 @@ struct SettingsView: View {
             case .antigravity: AntigravityUsageStore.shared.kickRefresh()
             case .grok: GrokUsageStore.shared.kickRefresh()
             case .cursor: CursorUsageStore.shared.kickRefresh()
+            case .hermes: HermesUsageStore.shared.kickRefresh()
             case .claude, .codex: break
             }
         }
@@ -1224,6 +1228,23 @@ struct SettingsView: View {
     private func guestSyncCaption(_ updated: Date?) -> String {
         guard let updated else { return L10n.tr("idle") }
         return L10n.tr("synced %@", Self.relativeFormatter.localizedString(for: updated, relativeTo: Date()))
+    }
+
+    private var hermesSubtitle: String {
+        guard visibility.hermesDetected else {
+            return L10n.tr("Not detected — Hermes not found on this Mac")
+        }
+        var parts: [String] = [guestSyncCaption(hermesStore.lastUpdated)]
+        if let caption = hermesStore.errorCaption {
+            parts.append("⚠ \(caption)")
+        } else if let snap = hermesStore.snapshot {
+            parts.append(L10n.tr("%d sessions", snap.activeSessions))
+            if snap.monthToDateCostUSD > 0 {
+                let prefix = snap.costIsEstimated ? "~" : ""
+                parts.append(L10n.tr("%@$%.0f MTD", prefix, snap.monthToDateCostUSD))
+            }
+        }
+        return parts.joined(separator: " · ")
     }
 
     /// #31: the re-auth button rides the CURRENT auth state, not the mere

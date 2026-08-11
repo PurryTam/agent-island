@@ -67,6 +67,8 @@ struct UsageView: View {
         case .antigravity, .grok, .cursor:
             ChartsBlock(color: provider.brandColor, usage: guestUsage(provider),
                         style: style, seed: seed)
+        case .hermes:
+            HermesUsageTile(color: provider.brandColor, style: style, seed: seed)
         }
     }
 
@@ -76,7 +78,7 @@ struct UsageView: View {
             switch provider {
             case .claude: SoloProviderBadge(provider: .claude)
             case .codex: SoloProviderBadge(provider: .codex)
-            case .antigravity, .grok, .cursor:
+            case .antigravity, .grok, .cursor, .hermes:
                 VStack(spacing: 8) {
                     ProviderMark(provider: provider, size: 30, tint: provider.brandColor.opacity(0.85))
                     Text(provider.displayName)
@@ -137,6 +139,8 @@ struct UsageView: View {
                 plan: cursorStore.planBadge?.lowercased()
             )
         case .claude, .codex:
+            return .empty
+        case .hermes:
             return .empty
         }
     }

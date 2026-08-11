@@ -54,15 +54,24 @@ struct CostView: View {
     /// has no local ledger at all.
     @ViewBuilder
     private func costColumn(_ provider: DisplayProvider, centered: Bool) -> some View {
-        let cost = store.cost(for: provider)
-        if hasLedger(cost) {
-            CostBlock(color: provider.brandColor, cost: cost,
-                      loading: store.isLoading(provider),
-                      provider: tokenProvider(provider),
-                      centerWhenSingle: centered)
-        } else {
-            ColdCostColumn(provider: provider)
+        // Hermes isn't a TokenEvent-ledger provider — its spend lives in its
+        // own local db, surfaced through HermesUsageStore. Reuse the usage
+        // stat readout so the cost tab shows real numbers instead of a
+        // fabricated "no local cost data" (repo honesty rule).
+        if provider == .hermes {
+            HermesUsageTile(color: provider.brandColor, style: .ring, seed: 1)
                 .transition(breakdownTransition)
+        } else {
+            let cost = store.cost(for: provider)
+            if hasLedger(cost) {
+                CostBlock(color: provider.brandColor, cost: cost,
+                          loading: store.isLoading(provider),
+                          provider: tokenProvider(provider),
+                          centerWhenSingle: centered)
+            } else {
+                ColdCostColumn(provider: provider)
+                    .transition(breakdownTransition)
+            }
         }
     }
 
@@ -70,9 +79,24 @@ struct CostView: View {
     /// `SoloProviderBadge` already covers all five marks/accents, so the
     /// guest split UsageView still carries isn't needed here.
     private func soloBadge(_ provider: DisplayProvider) -> some View {
-        SoloProviderBadge(provider: provider.alertProvider)
-            .padding(.horizontal, 12)
-            .transition(breakdownTransition)
+        Group {
+            if provider == .hermes {
+                // Hermes has no AlertEngine identity, so it can't borrow
+                // Claude's SoloProviderBadge — show its mark + name instead.
+                VStack(spacing: 8) {
+                    ProviderMark(provider: provider, size: 30,
+                                 tint: provider.brandColor.opacity(0.85))
+                    Text(provider.displayName)
+                        .font(Typography.providerTitle)
+                        .foregroundStyle(.white.opacity(0.55))
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                SoloProviderBadge(provider: provider.alertProvider)
+            }
+        }
+        .padding(.horizontal, 12)
+        .transition(breakdownTransition)
     }
 
     /// A provider carries a local ledger when any token or dollar figure
@@ -95,6 +119,7 @@ struct CostView: View {
         case .antigravity: return .antigravity
         case .grok:   return .grok
         case .cursor: return .cursor
+        case .hermes: return .antigravity
         }
     }
 

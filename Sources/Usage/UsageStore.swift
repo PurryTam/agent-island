@@ -141,6 +141,7 @@ final class UsageStore: ObservableObject {
         GrokUsageStore.shared.kickRefresh()
         AntigravityUsageStore.shared.kickRefresh()
         CursorUsageStore.shared.kickRefresh()
+        HermesUsageStore.shared.kickRefresh()
         refreshTask?.cancel()
         refreshTask = Task {
             async let codexResult = UsageFetcher.fetchCodex()

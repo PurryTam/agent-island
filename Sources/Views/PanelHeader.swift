@@ -66,6 +66,7 @@ struct PanelHeader: View {
         case .antigravity: return AntigravityUsageStore.shared.tierBadge
         case .grok:   return GrokUsageStore.shared.authModeBadge
         case .cursor: return CursorUsageStore.shared.planBadge
+        case .hermes: return nil
         }
     }
 

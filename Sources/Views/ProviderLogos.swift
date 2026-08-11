@@ -17,6 +17,7 @@ enum ProviderLogos {
     static let antigravity = load("antigravity_logo", ext: "png")
     static let grok = load("grok_logo")
     static let cursor = load("cursor_logo")
+    static let hermes = load("hermes_logo", ext: "png")
 
     private static func load(_ name: String, ext: String = "pdf") -> NSImage? {
         guard let url = Bundle.main.url(forResource: name, withExtension: ext),
@@ -33,6 +34,7 @@ extension DisplayProvider {
         case .antigravity: return IslandColor.antigravity
         case .grok: return IslandColor.grok
         case .cursor: return IslandColor.cursor
+        case .hermes: return IslandColor.hermes
         }
     }
 }
@@ -55,6 +57,8 @@ struct ProviderMark: View {
                 imageMark(ProviderLogos.grok)
             case .cursor:
                 imageMark(ProviderLogos.cursor)
+            case .hermes:
+                colorMark(ProviderLogos.hermes)
             }
         }
         .foregroundStyle(tint)

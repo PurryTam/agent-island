@@ -238,7 +238,7 @@ private extension DisplayProvider {
     /// cost the app can't compute reads "—", never a guessed $0.
     var reportShowsDollars: Bool {
         switch self {
-        case .claude, .codex, .grok: return true
+        case .claude, .codex, .grok, .hermes: return true
         case .cursor, .antigravity: return false
         }
     }

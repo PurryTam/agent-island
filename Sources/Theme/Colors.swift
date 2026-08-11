@@ -33,6 +33,11 @@ enum IslandColor {
     /// the dark base while staying apart from Grok's cool silver.
     static let cursor = Color(red: 245/255, green: 243/255, blue: 238/255)
 
+    /// #A855F7 — Hermes' violet. A saturated purple that sits apart from
+    /// claude terracotta, codex sky-blue, and the grok/cursor near-whites,
+    /// so the local-agent guest reads as its own identity.
+    static let hermes = Color(red: 168/255, green: 85/255, blue: 247/255)
+
     /// #3DD68C — live status dot. Sits next to cobalt without clashing.
     static let liveTeal = Color(red: 61/255, green: 214/255, blue: 140/255)
 

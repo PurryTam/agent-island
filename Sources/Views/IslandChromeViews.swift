@@ -217,6 +217,7 @@ struct PeekPillOverlay: View {
     @ObservedObject private var antigravityStore = AntigravityUsageStore.shared
     @ObservedObject private var grokStore = GrokUsageStore.shared
     @ObservedObject private var cursorStore = CursorUsageStore.shared
+    @ObservedObject private var hermesStore = HermesUsageStore.shared
     @ObservedObject private var alerts = AlertEngine.shared
 
     var body: some View {
@@ -305,6 +306,15 @@ struct PeekPillOverlay: View {
                 error: cursorStore.errorCaption,
                 periodSeconds: 30 * 24 * 60 * 60
             )
+        case .hermes:
+            // Hermes has no quota window — feed the pill an empty,
+            // error-aware window so it never renders an undefined ring.
+            return WindowUsage(
+                usedPercent: 0,
+                resetAt: nil,
+                error: hermesStore.errorCaption,
+                periodSeconds: 30 * 24 * 60 * 60
+            )
         }
     }
 
@@ -312,7 +322,7 @@ struct PeekPillOverlay: View {
         switch provider {
         case .claude: return alerts.claudeSeverity
         case .codex: return alerts.codexSeverity
-        case .antigravity, .grok, .cursor: return .none
+        case .antigravity, .grok, .cursor, .hermes: return .none
         }
     }
 
@@ -330,12 +340,13 @@ struct PeekPillOverlay: View {
         case .antigravity: return antigravityStore.loading
         case .grok: return grokStore.loading
         case .cursor: return cursorStore.loading
+        case .hermes: return hermesStore.loading
         }
     }
 
     private var fallbackWindowLabel: String? {
         switch provider {
-        case .claude, .codex: return nil
+        case .claude, .codex, .hermes: return nil
         case .antigravity: return "Pro"
         case .grok: return "7d"
         case .cursor: return "30d"
